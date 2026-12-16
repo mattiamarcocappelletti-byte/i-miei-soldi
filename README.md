@@ -48,6 +48,12 @@ python3 -m http.server 8080     # poi apri http://localhost:8080
 node --test tests/*.test.js     # test di importi, calcoli e importazione
 ```
 
+## Pubblicazione
+
+Come «Il mio percorso»: a ogni push su `main` il workflow `.github/workflows/static.yml` esegue i test e pubblica il sito su GitHub Pages.
+L'indirizzo è `https://mattiamarcocappelletti-byte.github.io/i-miei-soldi/`.
+Prima volta: rendi pubblico il repository, poi in Settings → Pages scegli Source = «GitHub Actions».
+
 ## Limiti noti
 
 - Il vecchio formato binario Excel 97-2003 (`.xls` vero) non è supportato. L'app lo riconosce e chiede di salvarlo come `.xlsx` o CSV.
