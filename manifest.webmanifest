@@ -12,10 +12,10 @@
   "theme_color": "#07070F",
   "categories": ["finance", "productivity"],
   "icons": [
-    { "src": "icons/soldi-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/soldi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/soldi-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/soldi.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "icons/neon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/neon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/neon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/neon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
     { "name": "Movimenti", "url": "./#mov" },

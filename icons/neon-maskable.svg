@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12101F"/><stop offset="1" stop-color="#07070F"/></linearGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#22E6FF" stop-opacity=".22"/><stop offset=".6" stop-color="#22E6FF" stop-opacity=".05"/><stop offset="1" stop-color="#22E6FF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="arc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3DFFA2"/><stop offset=".55" stop-color="#22E6FF"/><stop offset="1" stop-color="#22E6FF"/></linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="b1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b2"/>
+      <feMerge><feMergeNode in="b1"/><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="0" fill="url(#bg)"/>
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+    <circle cx="256" cy="256" r="230" fill="url(#halo)"/>
+    <circle cx="256" cy="256" r="178" fill="none" stroke="#FFFFFF" stroke-opacity=".08" stroke-width="22"/>
+    <circle cx="256" cy="256" r="178" fill="none" stroke="url(#arc)" stroke-width="22" stroke-linecap="round"
+      stroke-dasharray="839 1119" transform="rotate(-90 256 256)" filter="url(#glow)"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(256 256) scale(.62) translate(-256 -279)">
+      <g stroke="#22E6FF" filter="url(#glow)">
+        <path d="M 334 200 C 316 176 290 164 256 164 C 210 164 180 190 180 224 C 180 260 214 270 256 278 C 300 286 334 300 334 338 C 334 374 302 394 256 394 C 216 394 186 380 168 354" stroke-width="46"/>
+        <path d="M256 112 V150 M256 408 V446" stroke-width="40"/>
+      </g>
+      <g stroke="#D8FBFF">
+        <path d="M 334 200 C 316 176 290 164 256 164 C 210 164 180 190 180 224 C 180 260 214 270 256 278 C 300 286 334 300 334 338 C 334 374 302 394 256 394 C 216 394 186 380 168 354" stroke-width="14"/>
+        <path d="M256 112 V150 M256 408 V446" stroke-width="12"/>
+      </g>
+    </g>
+  </g>
+</svg>
