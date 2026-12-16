@@ -1,12 +1,12 @@
 /* Service worker: l'app funziona anche senza rete. Non tocca mai i tuoi dati. */
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const CACHE = 'soldi-' + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/money.js', './js/calc.js', './js/importer.js', './js/xlsx-lite.js', './js/db.js',
   './js/demo.js', './js/charts.js', './js/app.js',
   './fonts/manrope-latin-wght-normal.woff2',
-  './icons/icon.svg', './icons/icon-apple.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
+  './icons/soldi.svg', './icons/icon-apple.svg', './icons/soldi-192.png', './icons/soldi-512.png', './icons/soldi-maskable-512.png', './icons/soldi-apple-180.png',
 ];
 
 self.addEventListener('install', (e) => {
@@ -18,17 +18,25 @@ self.addEventListener('activate', (e) => {
     .then(() => self.clients.claim()));
 });
 
-// Prima la cache (veloce e offline); in sottofondo aggiorna i file dalla rete.
+// Pagina, manifest e script: prima la rete (così gli aggiornamenti arrivano subito),
+// la copia salvata solo senza connessione. Font e immagini: prima la copia salvata.
+const FRESH = /\/$|\.(html|webmanifest|js|css)$/;
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const fresh = req.mode === 'navigate' || FRESH.test(url.pathname);
   e.respondWith(caches.open(CACHE).then(async (cache) => {
-    const hit = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
-    if (hit) { e.waitUntil(net); return hit; }
-    const res = await net;
-    if (res) return res;
-    if (req.mode === 'navigate') return cache.match('./index.html');
-    return new Response('', { status: 504 });
+    const fromNet = () => fetch(req, fresh ? { cache: 'no-cache' } : undefined)
+      .then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
+    if (fresh) {
+      const res = await fromNet();
+      if (res) return res;
+      const hit = await cache.match(req, { ignoreSearch: true });
+      return hit || (req.mode === 'navigate' ? cache.match('./index.html') : new Response('', { status: 504 }));
+    }
+    const hit = await cache.match(req);
+    if (hit) return hit;
+    return (await fromNet()) || new Response('', { status: 504 });
   }));
 });

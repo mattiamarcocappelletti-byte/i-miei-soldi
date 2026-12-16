@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const M = window.Money, C = window.Calc, I = window.Importer;
-  const VERSION = '1.0.1';
+  const VERSION = '1.0.2';
 
   /* ---------- Utilità ---------- */
   const $ = (s, el = document) => el.querySelector(s);
@@ -1185,7 +1185,20 @@
   if (['home', 'mov', 'goals', 'more'].includes(start)) view = start;
   load().then(() => setView(view)).catch((e) => { console.error(e); document.body.insertAdjacentHTML('afterbegin', '<p style="padding:20px">Errore di avvio: ' + esc(e.message) + '</p>'); });
 
+  // Aggiornamenti: controllo a ogni apertura; quando arriva una versione nuova ricarico una volta.
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded || !wrap.hidden) return; // mai a metà di un inserimento
+      reloaded = true;
+      location.reload();
+    });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      }).catch(() => {});
+    });
   }
 })();
