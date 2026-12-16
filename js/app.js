@@ -56,13 +56,16 @@
     pencil: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
     check: '<path d="M5 12.5 9.5 17 19 7.5"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
+    inArrow: '<path d="M17 7 7 17M15 17H7V9"/>',
+    outArrow: '<path d="M7 17 17 7M9 7h8v8"/>',
+    balance: '<path d="M12 4v16M5 8h14M5 8l-3 6a3 3 0 0 0 6 0ZM19 8l-3 6a3 3 0 0 0 6 0ZM8 20h8"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   };
   const ico = (n, size = 24) => `<svg class="svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
   const catById = (id) => S.cats.find((c) => c.id === id);
   const color = (c) => `var(--s${c ? c.color : 0})`;
-  const badge = (c, extra = '') => `<span class="badge ${extra}" style="--c:${color(c)}">${esc(c ? c.emoji : '❔')}</span>`;
+  const badge = (c, extra = '') => `<span class="badge ${extra}" style="--c:${color(c)}">${window.CatIcons.svg(c ? c.emoji : '', 22)}</span>`;
   const catsOf = (kind) => S.cats.filter((c) => c.kind === kind).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const hasDemo = () => S.tx.some((t) => t.demo) || S.recs.some((r) => r.demo) || S.goals.some((g) => g.demo);
 
@@ -124,7 +127,7 @@
     const t = S.kv.theme || 'auto';
     const dark = t === 'dark' || (t === 'auto' && mq.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    $('meta[name="theme-color"]').setAttribute('content', dark ? '#0A0B0F' : '#F4F5F7');
+    $('meta[name="theme-color"]').setAttribute('content', '#07070F');
   }
   mq.addEventListener && mq.addEventListener('change', applyTheme);
 
@@ -222,6 +225,11 @@
   }
 
   /* ---------- Righe movimento ---------- */
+  // Importo con segno + / − e freccia: entrate e uscite non si distinguono solo dal colore
+  function amtHTML(kind, cents) {
+    const inc = kind === 'in';
+    return `<div class="amt num ${inc ? 'in' : 'out'}"><span class="amt-ico">${ico(inc ? 'inArrow' : 'outArrow', 14)}</span>${inc ? '+' : '−'}${esc(fmt(cents).replace('−', ''))}</div>`;
+  }
   function txRow(t) {
     const c = catById(t.catId);
     const title = t.note || t.desc || (c ? c.name : 'Movimento');
@@ -231,7 +239,7 @@
     if (t.src === 'import') tags.push('<span class="tag">Importato</span>');
     return `<button class="row" data-tx="${t.id}">${badge(c)}
       <div class="main"><div class="title">${esc(title)}</div><div class="sub">${esc(c ? c.name : 'Senza categoria')}${tags.join('')}</div></div>
-      <div class="amt num ${t.kind === 'in' ? 'in' : ''}">${t.kind === 'in' ? '+' : '−'}${esc(fmt(t.cents).replace('−', ''))}</div></button>`;
+      ${amtHTML(t.kind, t.cents)}</button>`;
   }
   function bindTxRows(root) {
     $$('[data-tx]', root).forEach((b) => b.addEventListener('click', () => openTxSheet(S.tx.find((t) => t.id === b.dataset.tx))));
@@ -249,38 +257,48 @@
       parts.push(`<div class="banner demo"><span class="ico">${ico('flask')}</span><div class="grow"><b>Stai vedendo dati di esempio</b><span class="small muted">Sono segnati «Esempio». Le tue voci restano.</span></div><button class="btn small dark" id="dropDemo">Elimina</button></div>`);
     }
 
-    // Hero
+    // Hero: anello luminoso con la quota usata e, al centro, quanto puoi ancora spendere
+    const RC = 2 * Math.PI * 86;
+    const ringHTML = (pct, level, k, amountCents, sub, empty) => `<div class="ring-hero" data-level="${level}">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="rh-track" cx="100" cy="100" r="86"/>
+        <circle class="rh-fill" id="heroRing" cx="100" cy="100" r="86" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="${RC.toFixed(2)}" data-pct="${pct}"/></svg>
+        <div class="rh-center"><div class="rh-k">${k}</div>
+        <div class="hero-amount num ${amountCents < 0 ? 'neg' : ''}" ${empty ? '' : `id="heroAmt" data-to="${amountCents}"`}>${empty ? '—' : bigAmount(amountCents)}</div>
+        ${sub ? `<div class="rh-sub">${sub}</div>` : ''}</div></div>`;
     let hero;
     if (ym < nowYm) {
       const left = sum.balance - sum.goalsDeposited;
-      hero = `<div class="hero"><div class="hero-label">A fine mese ti è rimasto</div>
-        <div class="hero-amount num ${left < 0 ? 'neg' : ''}">${bigAmount(left)}</div>
-        <div class="hero-sub">Entrate − uscite${sum.goalsDeposited ? ' − risparmi versati' : ''} di ${esc(M.monthLabel(ym).toLowerCase())}</div></div>`;
+      const pct = sum.income > 0 ? Math.max(0, Math.min(100, M.pct(sum.expense, sum.income) || 0)) : 0;
+      hero = `<section class="hero" aria-label="Riepilogo del mese"><div class="hero-top"><span class="eyebrow">${esc(M.monthLabel(ym))} · chiuso</span></div>
+        ${ringHTML(pct, 'ok', 'Ti è rimasto', left, 'a fine mese', false)}
+        <div class="hero-foot">Entrate − uscite${sum.goalsDeposited ? ' − risparmi versati' : ''}${sum.income > 0 ? ` · speso il ${pct}% delle entrate` : ''}</div></section>`;
     } else if (sum.mode === 'none') {
-      hero = `<div class="hero"><div class="hero-label">Puoi ancora spendere</div><div class="hero-amount num">—</div>
+      hero = `<section class="hero" aria-label="Riepilogo del mese"><div class="hero-top"><span class="eyebrow">${esc(M.monthLabel(ym))}</span></div>
+        ${ringHTML(0, 'ok', 'Puoi ancora spendere', 0, '', true)}
         <div class="hero-empty">Aggiungi un'entrata (per esempio lo stipendio) oppure imposta i budget delle categorie: poi te lo calcolo io.
-        <div class="btn-row"><button class="btn primary" id="heroIncome">${ico('plus', 20)} Entrata</button><button class="btn on-dark" id="heroBudget">Imposta budget</button></div></div></div>`;
+        <div class="btn-row"><button class="btn primary" id="heroIncome">${ico('plus', 20)} Entrata</button><button class="btn" id="heroBudget">Imposta budget</button></div></div></section>`;
     } else {
       const base = sum.mode === 'income' ? sum.income + sum.upcomingIn : sum.budgetTotal;
       const used = base - sum.available;
       const usedPct = Math.max(0, Math.min(100, M.pct(used, base) || 0));
+      const level = sum.available < 0 || usedPct >= 100 ? 'over' : usedPct >= 80 ? 'warn' : 'ok';
       const future = ym > nowYm;
       let sub;
-      if (future) sub = 'Previsione con ricorrenti e quote degli obiettivi';
-      else if (sum.available <= 0) sub = sum.available < 0 ? 'Sei oltre di ' + fmt(-sum.available) + ' questo mese' : 'Hai finito quanto previsto per il mese';
-      else sub = `Circa <b>${esc(fmt(sum.perDay))}</b> al giorno per ${sum.daysLeft} ${sum.daysLeft === 1 ? 'giorno' : 'giorni'}`;
-      hero = `<div class="hero"><div class="hero-label"><span>${future ? 'Potrai spendere' : 'Puoi ancora spendere'}</span><button class="hero-how" id="howBtn">${ico('info', 18)}<span>Come lo calcolo</span></button></div>
-        <div class="hero-amount num ${sum.available < 0 ? 'neg' : ''}">${bigAmount(sum.available)}</div>
-        <div class="hero-sub">${sub}</div>
-        <div class="hero-bar" aria-hidden="true"><i style="width:${usedPct}%"></i></div>
-        <div class="hero-sub small" style="margin-top:6px;opacity:.75">${sum.mode === 'income' ? `Già impegnato il ${usedPct}% delle entrate del mese` : `Calcolato sui budget: nessuna entrata registrata`}</div></div>`;
+      if (future) sub = 'previsione';
+      else if (sum.available < 0) sub = 'sei oltre di ' + esc(fmt(-sum.available));
+      else if (sum.available === 0) sub = 'previsto finito';
+      else sub = `≈ <b class="num">${esc(fmt(sum.perDay))}</b> al giorno`;
+      const foot = sum.mode === 'income' ? `Usato il <b class="num">${usedPct}%</b> delle entrate` : `Usato il <b class="num">${usedPct}%</b> dei budget`;
+      hero = `<section class="hero" aria-label="Riepilogo del mese"><div class="hero-top"><span class="eyebrow">${esc(M.monthLabel(ym))}${future ? ' · previsione' : ''}</span><button class="hero-how" id="howBtn">${ico('info', 18)}<span>Come lo calcolo</span></button></div>
+        ${ringHTML(usedPct, level, future ? 'Potrai spendere' : 'Puoi ancora spendere', sum.available, sub, false)}
+        <div class="hero-foot">${foot}${!future && sum.daysLeft ? ` · ${sum.daysLeft} ${sum.daysLeft === 1 ? 'giorno rimasto' : 'giorni rimasti'}` : ''}</div></section>`;
     }
     parts.push(hero);
 
     parts.push(`<div class="stats">
-      <div class="stat"><div class="stat-k"><span class="dot" style="background:var(--in)"></span>Entrate</div><div class="stat-v num in">${esc(fmt(sum.income))}</div></div>
-      <div class="stat"><div class="stat-k"><span class="dot" style="background:var(--text)"></span>Uscite</div><div class="stat-v num">${esc(fmt(sum.expense))}</div></div>
-      <div class="stat"><div class="stat-k">Saldo</div><div class="stat-v num" style="${sum.balance < 0 ? 'color:var(--danger)' : ''}">${esc(fmt(sum.balance, { sign: true }))}</div></div></div>`);
+      <div class="stat in"><div class="stat-k"><span class="stat-ico">${ico('inArrow', 16)}</span>Entrate</div><div class="stat-v num">+${esc(fmt(sum.income))}</div></div>
+      <div class="stat out"><div class="stat-k"><span class="stat-ico">${ico('outArrow', 16)}</span>Uscite</div><div class="stat-v num">−${esc(fmt(sum.expense).replace('−', ''))}</div></div>
+      <div class="stat bal ${sum.balance < 0 ? 'neg' : ''}"><div class="stat-k"><span class="stat-ico">${ico('balance', 16)}</span>Saldo</div><div class="stat-v num">${esc(fmt(sum.balance, { sign: true }))}</div></div></div>`);
 
     // Da confermare
     const toConfirm = sum.pending.filter((p) => p.due && !p.rec.auto);
@@ -313,7 +331,7 @@
       parts.push(`<div class="section-title"><h2>In arrivo</h2><button class="link" id="goRecs">Ricorrenti</button></div><div class="card flush list">${coming.slice(0, 6).map((p) => {
         const c = catById(p.rec.catId);
         return `<div class="row">${badge(c)}<div class="main"><div class="title">${esc(p.rec.name)}</div><div class="sub">${esc(M.dayLabel(p.date, TODAY))}${p.rec.auto ? ' · automatica' : ' · da confermare'}${p.rec.demo ? '<span class="tag demo">Esempio</span>' : ''}</div></div>
-          <div class="amt num ${p.rec.kind === 'in' ? 'in' : ''}">${p.rec.kind === 'in' ? '+' : '−'}${esc(fmt(p.rec.cents))}</div></div>`;
+          ${amtHTML(p.rec.kind, p.rec.cents)}</div>`;
       }).join('')}</div>`);
     }
 
@@ -330,6 +348,7 @@
     }
 
     el.innerHTML = parts.join('');
+    animateHero(el);
     bindTxRows(el);
     const on = (id, fn) => { const b = $('#' + id, el); if (b) b.onclick = fn; };
     on('dropDemo', removeDemo);
@@ -352,6 +371,44 @@
       render();
       toast(`${rec.name} saltata per ${M.monthLabel(p.ym).toLowerCase()}`);
     });
+  }
+
+  // Saldo che scorre fino al valore, anello che si riempie, impulso di luce dopo un salvataggio.
+  // Solo presentazione: i valori mostrati sono sempre centesimi interi formattati.
+  const anim = { amt: {}, ring: {} };
+  const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function animateHero(el) {
+    const ring = $('#heroRing', el), amt = $('#heroAmt', el), hero = $('.hero', el);
+    const key = ym;
+    if (ring) {
+      const RC = 2 * Math.PI * 86, to = Number(ring.dataset.pct) || 0;
+      const from = anim.ring[key] ?? 0;
+      ring.style.strokeDashoffset = String(RC * (1 - from / 100));
+      ring.getBoundingClientRect();
+      requestAnimationFrame(() => { ring.style.strokeDashoffset = String(RC * (1 - to / 100)); });
+      anim.ring[key] = to;
+    }
+    if (amt) {
+      const to = Number(amt.dataset.to) || 0;
+      const from = anim.amt[key] ?? 0;
+      anim.amt[key] = to;
+      if (from !== to && !reduceMotion()) {
+        const t0 = performance.now(), D = 600;
+        const step = (now) => {
+          const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+          const v = Math.round(from + (to - from) * e);
+          amt.innerHTML = bigAmount(v);
+          if (k < 1 && amt.isConnected) requestAnimationFrame(step);
+        };
+        amt.innerHTML = bigAmount(from);
+        requestAnimationFrame(step);
+      }
+    }
+    if (hero && ui.pulse) {
+      hero.dataset.pulse = ui.pulse;
+      hero.classList.add('pulse');
+      ui.pulse = null;
+    }
   }
 
   function budgetRow(b) {
@@ -527,6 +584,7 @@
       await save('tx', item);
       await setKV('lastCat', { ...(S.kv.lastCat || {}), [st.kind]: st.catId });
       closeSheet();
+      ui.pulse = st.kind === 'in' ? 'in' : 'out';
       render();
       // Avviso budget all'80% e al 100%
       const cr = st.kind === 'out' ? C.crossed(spentBefore, spentBefore + c, cat.budget) : null;

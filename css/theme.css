@@ -1,7 +1,9 @@
 /* =====================================================================
-   I miei soldi — TEMA
-   Unico punto per colori, font, spazi, raggi, ombre e tempi di animazione.
-   styles.css e components.css usano solo queste variabili.
+   I miei soldi — TEMA NEON
+   Unico punto per colori, bagliori, font, spazi, raggi e tempi.
+   Tutti gli altri fogli di stile usano solo queste variabili.
+   Contrasti verificati sulle schede (#19172D): testo 15.9:1, secondario 7.4:1,
+   ciano 11.5:1, verde 13.3:1, magenta 5.3:1, ambra 10.1:1, rosso 5.3:1.
    ===================================================================== */
 
 @font-face {
@@ -17,16 +19,79 @@
   font-display: swap;
 }
 
-:root {
+:root,
+:root[data-theme] {
+  /* ---- Palette neon ---- */
+  --bg-0: #07070F;
+  --bg-1: #12101F;
+  --cyan: #22E6FF;        /* principale: pulsanti, saldo */
+  --cyan-rgb: 34, 230, 255;
+  --green: #3DFFA2;       /* entrate, obiettivi raggiunti */
+  --green-rgb: 61, 255, 162;
+  --magenta: #FF3D9A;     /* uscite */
+  --magenta-rgb: 255, 61, 154;
+  --amber: #FFB83D;       /* budget all'80% */
+  --amber-rgb: 255, 184, 61;
+  --red: #FF4D4D;         /* budget superato */
+  --red-rgb: 255, 77, 77;
+  --ink: #07070F;         /* testo sopra il ciano: 13.2:1 */
+
+  /* ---- Ruoli (nomi usati da tutta l'app) ---- */
+  --bg: var(--bg-0);
+  --bg-gradient: linear-gradient(180deg, #07070F 0%, #12101F 100%);
+  --surface: rgba(28, 26, 51, .70);          /* vetro scuro semitrasparente */
+  --surface-solid: #19172D;
+  --surface-2: rgba(255, 255, 255, .05);
+  --track: rgba(255, 255, 255, .08);
+  --text: #F2F4FF;
+  --muted: #A3A8C3;
+  --border: rgba(163, 168, 195, .14);
+  --edge: rgba(var(--cyan-rgb), .22);         /* bordo luminoso 1 px */
+  --accent: var(--cyan);
+  --accent-rgb: var(--cyan-rgb);
+  --accent-ink: var(--ink);
+  --in: var(--green);
+  --out: var(--magenta);
+  --ok: var(--cyan);
+  --warn: var(--amber);
+  --warn-bar: var(--amber);
+  --warn-bg: rgba(var(--amber-rgb), .10);
+  --danger: var(--red);
+  --danger-bg: rgba(var(--red-rgb), .10);
+  --demo: #B9A8FF;
+  --demo-bg: rgba(185, 168, 255, .08);
+  --brand: var(--surface-solid);
+  --brand-2: #221F3D;
+  --brand-ink: var(--text);
+  --brand-muted: var(--muted);
+  --brand-line: var(--edge);
+
+  /* Colori delle categorie (ordine fisso, validati per daltonismo; sempre con il nome accanto) */
+  --s0: #7C8199;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  --prev: rgba(163, 168, 195, .35);
+
+  /* ---- Bagliori: 2-3 strati sfumati, solo su elementi importanti, mai animati ---- */
+  --glow-cyan: 0 0 1px rgba(var(--cyan-rgb), .9), 0 0 12px rgba(var(--cyan-rgb), .45), 0 0 32px rgba(var(--cyan-rgb), .25);
+  --glow-cyan-soft: 0 0 0 1px rgba(var(--cyan-rgb), .28), 0 0 24px -4px rgba(var(--cyan-rgb), .30);
+  --glow-green: 0 0 12px rgba(var(--green-rgb), .45), 0 0 28px rgba(var(--green-rgb), .2);
+  --glow-magenta: 0 0 12px rgba(var(--magenta-rgb), .45), 0 0 28px rgba(var(--magenta-rgb), .2);
+  /* per SVG (filter: drop-shadow) */
+  --glow-stroke: drop-shadow(0 0 2px rgba(var(--cyan-rgb), .9)) drop-shadow(0 0 8px rgba(var(--cyan-rgb), .5));
+  --shadow: 0 8px 24px -12px rgba(0, 0, 0, .7);
+  --shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, .8);
+  --glass-blur: saturate(140%) blur(16px);   /* usata solo sulla barra in basso */
+
   /* ---- Tipografia ---- */
-  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;  /* numeri: cifre a larghezza fissa */
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --fs-xs: .75rem;
   --fs-sm: .875rem;
   --fs-md: 1rem;
   --fs-lg: 1.25rem;
   --fs-xl: 1.5rem;
-  --fs-money: clamp(2.75rem, 14vw, 3.75rem);   /* importo grande nella Home */
+  --fs-money: clamp(2.25rem, 11vw, 2.875rem);
 
   /* ---- Griglia da 8 px ---- */
   --sp-half: 4px;
@@ -50,84 +115,17 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 
-  /* ---- Animazioni ---- */
+  /* ---- Animazioni (200-600 ms, mai continue) ---- */
   --dur-1: 200ms;
-  --dur-2: 250ms;
-  --dur-3: 300ms;
+  --dur-2: 300ms;
+  --dur-3: 450ms;
+  --dur-count: 600ms;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
 
-  /* ---- Accento unico: lime elettrico (azione principale e progressi) ---- */
-  --accent: #C6FF3D;
-  --accent-rgb: 198, 255, 61;
-  --accent-ink: #0A0B0F;
-
-  /* ---- Pannello principale: scuro in entrambi i temi ---- */
-  --brand: #14161D;
-  --brand-2: #1B1E27;
-  --brand-ink: #F5F7FA;
-  --brand-muted: #9BA3B4;
-  --brand-line: rgba(255, 255, 255, .08);
-
-  /* ---- Vetro e bagliore (pochi elementi) ---- */
-  --glass-blur: saturate(160%) blur(20px);
-  --glow-accent: 0 0 0 1px rgba(var(--accent-rgb), .25), 0 8px 32px -8px rgba(var(--accent-rgb), .5);
-
-  /* ===== TEMA CHIARO ===== */
-  --bg: #F4F5F7;
-  --surface: #FFFFFF;
-  --surface-2: #EEF0F3;
-  --track: #E3E6EB;
-  --text: #0A0B0F;
-  --muted: #5A6170;
-  --border: #E3E6EB;
-  --in: #0E7A55;         /* entrate: 5.3:1 su bianco */
-  --ok: #0E7A55;
-  --warn: #8A5A00;
-  --warn-bg: #FBF1DC;
-  --warn-bar: #E0A100;
-  --danger: #C2373A;
-  --danger-bg: #FBE6E5;
-  --demo: #5B3FD6;
-  --demo-bg: #ECE8FD;
-  --shadow: 0 1px 2px rgba(10, 11, 15, .04), 0 8px 24px -8px rgba(10, 11, 15, .10);
-  --shadow-lg: 0 24px 48px -16px rgba(10, 11, 15, .28);
-
-  /* Colori delle categorie (ordine fisso, validati per daltonismo; sempre con il nome accanto) */
-  --s0: #8a9a96;
-  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
-  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
-  --prev: #C3C8D1;
-
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  --bg: #0A0B0F;
-  --surface: #14161D;
-  --surface-2: #1B1E27;
-  --track: #242833;
-  --text: #F5F7FA;
-  --muted: #9BA3B4;
-  --border: #22252F;
-  --in: #34D399;
-  --ok: #34D399;
-  --warn: #F5B544;
-  --warn-bg: #2A2312;
-  --warn-bar: #D99A0B;
-  --danger: #FF7A70;
-  --danger-bg: #2E1716;
-  --demo: #B7A8FF;
-  --demo-bg: #1F1B36;
-  --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 8px 24px -12px rgba(0, 0, 0, .6);
-  --shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, .7);
-  --s0: #6f817c;
-  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
-  --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
-  --prev: #3A3F4C;
   color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-1: 1ms; --dur-2: 1ms; --dur-3: 1ms; }
+  :root, :root[data-theme] { --dur-1: 1ms; --dur-2: 1ms; --dur-3: 1ms; --dur-count: 1ms; }
 }
