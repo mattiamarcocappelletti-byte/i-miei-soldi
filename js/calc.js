@@ -105,6 +105,23 @@
     return map;
   }
 
+  // Spesa cumulata giorno per giorno (centesimi interi): out[i] = totale dal giorno 1 al giorno i+1.
+  // upTo: ferma la serie a quel giorno (mese in corso); i giorni dopo restano fuori.
+  function dailyCumulative(txs, ym, kind = 'out', upTo) {
+    const [y, m] = ym.split('-').map(Number);
+    const days = M.daysInMonth(y, m);
+    const last = upTo ? Math.min(upTo, days) : days;
+    const perDay = new Array(days).fill(0);
+    for (const t of inMonth(txs, ym)) {
+      if (t.kind !== kind) continue;
+      perDay[Number(t.date.slice(8, 10)) - 1] += t.cents;
+    }
+    const out = [];
+    let run = 0;
+    for (let i = 0; i < last; i++) { run += perDay[i]; out.push(run); }
+    return out;
+  }
+
   function budgetLevel(spent, budget) {
     if (!budget) return 'none';
     if (spent * 100 >= budget * 100) return 'over';
@@ -191,6 +208,6 @@
 
   return {
     recDate, recKey, dueRecurring, pendingInMonth, recMonthly,
-    goalStatus, inMonth, byCategory, budgets, budgetLevel, crossed, summary, compare,
+    goalStatus, inMonth, byCategory, dailyCumulative, budgets, budgetLevel, crossed, summary, compare,
   };
 });

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const M = window.Money, C = window.Calc, I = window.Importer;
-  const VERSION = '1.1.0';
+  const VERSION = '1.2.0';
 
   /* ---------- Utilità ---------- */
   const $ = (s, el = document) => el.querySelector(s);
@@ -122,14 +122,11 @@
   }
 
   /* ---------- Tema ---------- */
-  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  // Stile neon: l'app è sempre scura (l'opzione Tema non c'è più).
   function applyTheme() {
-    const t = S.kv.theme || 'auto';
-    const dark = t === 'dark' || (t === 'auto' && mq.matches);
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = 'dark';
     $('meta[name="theme-color"]').setAttribute('content', '#07070F');
   }
-  mq.addEventListener && mq.addEventListener('change', applyTheme);
 
   /* ---------- Foglio dal basso ---------- */
   const wrap = $('#sheetWrap'), sheet = $('#sheet');
@@ -683,10 +680,27 @@
     const center = f ? `<div class="k">${esc(f.cat ? f.cat.name : '')}</div><div class="v num">${esc(fmt(f.cents))}</div><div class="p">${M.pct(f.cents, total)}% delle uscite</div>`
       : `<div class="k">Uscite</div><div class="v num">${esc(fmt(total))}</div><div class="p">${esc(M.monthLabel(ym, true))}</div>`;
     const svg = Charts.donut(items.map((x) => ({ id: x.id, cents: x.cents, color: color(x.cat) })), { label: 'Spese per categoria di ' + M.monthLabel(ym) });
-    return `<div class="card chart-card"><div class="donut-box">${svg}<div class="donut-center">${center}</div></div>
+    return lineHTML() + `<div class="section-title"><h2>Per categoria</h2></div><div class="card chart-card"><div class="donut-box">${svg}<div class="donut-center">${center}</div></div>
       <div class="legend list">${items.map((x) => `<button class="row ${x.id === ui.focus ? 'on' : ''}" data-focus="${x.id}"><span class="dot" style="background:${color(x.cat)};width:12px;height:12px"></span>
-        <div class="main"><div class="title" style="font-weight:600">${esc(x.cat ? x.cat.emoji + ' ' + x.cat.name : 'Senza categoria')}</div></div>
+        <span class="lg-ico">${window.CatIcons.svg(x.cat ? x.cat.emoji : '', 18)}</span><div class="main"><div class="title" style="font-weight:600">${esc(x.cat ? x.cat.name : 'Senza categoria')}</div></div>
         <span class="pct num">${M.pct(x.cents, total)}%</span><span class="amt num" style="min-width:92px;text-align:right">${esc(fmt(x.cents))}</span></button>`).join('')}</div></div>` + compareHTML();
+  }
+
+  // Spesa cumulata del mese (linea neon) contro il mese precedente (tratteggiata)
+  function lineHTML() {
+    const isNow = ym === M.monthOf(TODAY);
+    const [y, m] = ym.split('-').map(Number);
+    const days = M.daysInMonth(y, m);
+    const prevYm = M.monthAdd(ym, -1);
+    const cur = C.dailyCumulative(S.tx, ym, 'out', isNow ? Number(TODAY.slice(8, 10)) : undefined);
+    const prevFull = C.dailyCumulative(S.tx, prevYm, 'out');
+    const prev = prevFull.slice(0, days).concat(new Array(Math.max(0, days - prevFull.length)).fill(prevFull[prevFull.length - 1] || 0)).slice(0, days);
+    const tot = cur[cur.length - 1] || 0, totPrevSame = prev[cur.length - 1] || 0;
+    const svg = Charts.line(cur, prev, { days, label: `Spesa cumulata di ${M.monthLabel(ym)}: ${fmt(tot)}; ${M.monthLabel(prevYm)} allo stesso giorno: ${fmt(totPrevSame)}` });
+    return `<div class="card line-card"><div class="lc-head"><div><div class="small muted">Spese di ${esc(M.monthLabel(ym).toLowerCase())}${isNow ? ' finora' : ''}</div>
+      <div class="lc-v num">−${esc(fmt(tot).replace('−', ''))}</div></div>
+      <div class="lc-legend"><span><i class="k-cur"></i>${esc(M.monthLabel(ym, true))}</span><span><i class="k-prev"></i>${esc(M.monthLabel(prevYm, true))}</span></div></div>
+      ${svg}</div>`;
   }
 
   function compareHTML() {
@@ -706,10 +720,10 @@
         ${isNow ? `<div class="seg-ctl" id="cmpMode" style="margin-bottom:12px"><button data-v="same" class="${ui.cmpSame ? 'on' : ''}">Dal 1 al ${Number(TODAY.slice(8, 10))}</button><button data-v="full" class="${!ui.cmpSame ? 'on' : ''}">Mese intero</button></div>` : ''}
         <div class="cmp-total"><div><div class="small muted">Uscite ${esc(curL)}${dayLimit ? ' (fino al ' + dayLimit + ')' : ''}</div><b class="num">${esc(fmt(cmp.totCur))}</b></div>
           <div style="text-align:right"><div class="small muted">${esc(prevL)}: ${esc(fmt(cmp.totPrev))}</div><b class="num" style="font-size:15px">${cmp.diff === 0 ? 'Uguale' : (cmp.diff > 0 ? '▲ +' : '▼ −') + esc(fmt(Math.abs(cmp.diff)))}${cmp.pct != null && cmp.diff ? ` (${cmp.pct > 0 ? '+' : ''}${cmp.pct}%)` : ''}</b></div></div>
-        <div class="cmp-legend" style="margin-top:10px"><span><i style="background:var(--text)"></i>${esc(curL)}</span><span><i style="background:var(--prev)"></i>${esc(prevL)}</span></div>
+        <div class="cmp-legend" style="margin-top:10px"><span><i class="k-cur"></i>${esc(curL)}</span><span><i style="background:var(--prev)"></i>${esc(prevL)}</span></div>
         ${cmp.rows.map((r) => {
           const c = catById(r.catId);
-          return `<div class="cmp-row"><div class="cmp-head"><span>${esc(c ? c.emoji : '❔')}</span><span class="name">${esc(c ? c.name : 'Senza categoria')}</span><span class="diff">${diffTxt(r)}</span></div>
+          return `<div class="cmp-row"><div class="cmp-head"><span class="lg-ico">${window.CatIcons.svg(c ? c.emoji : '', 18)}</span><span class="name">${esc(c ? c.name : 'Senza categoria')}</span><span class="diff">${diffTxt(r)}</span></div>
             <div class="cmp-bars"><div class="b cur" style="width:${(r.cur / max) * 100}%"></div><span class="v cur num">${esc(fmt(r.cur))}</span>
             <div class="b prev" style="width:${(r.prev / max) * 100}%"></div><span class="v num">${esc(fmt(r.prev))}</span></div></div>`;
         }).join('')}
@@ -731,7 +745,7 @@
   function ring(pct, done) {
     const r = 23, c = 2 * Math.PI * r;
     return `<div class="ring"><svg viewBox="0 0 54 54" width="54" height="54"><circle cx="27" cy="27" r="${r}" fill="none" style="stroke:var(--track)" stroke-width="6"/>
-      <circle cx="27" cy="27" r="${r}" fill="none" style="stroke:${done ? 'var(--ok)' : 'var(--accent)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c * pct) / 100} ${c}"/></svg><span class="lbl num">${pct}%</span></div>`;
+      <circle class="g-fill ${done ? 'done' : ''}" cx="27" cy="27" r="${r}" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c * pct) / 100} ${c}"/></svg><span class="lbl num">${pct}%</span></div>`;
   }
   function renderGoals() {
     const el = $('#view-goals');
@@ -747,7 +761,7 @@
     }
     for (const { g, st } of stats) {
       const tag = st.done ? '<span class="tag ok">Raggiunto</span>' : st.expired ? '<span class="tag danger">Scaduto</span>' : '';
-      parts.push(`<div class="card goal"><div class="goal-top">${ring(st.pct, st.done)}<div class="main"><div class="goal-name">${esc(g.emoji || '🎯')} ${esc(g.name)} ${g.demo ? '<span class="tag demo">Esempio</span>' : ''}${tag}</div>
+      parts.push(`<div class="card goal"><div class="goal-top">${ring(st.pct, st.done)}<div class="main"><div class="goal-name"><span class="g-ico">${window.CatIcons.svg(g.emoji || '🎯', 18)}</span>${esc(g.name)} ${g.demo ? '<span class="tag demo">Esempio</span>' : ''}${tag}</div>
         <div class="goal-dl">${esc(fmt(st.saved))} di ${esc(fmt(g.target))} · entro ${esc(M.shortDate(g.deadline))}</div></div>
         <button class="icon-btn" data-gedit="${g.id}" aria-label="Modifica obiettivo" style="color:var(--muted)">${ico('pencil', 22)}</button></div>
         ${st.done ? '' : `<div class="goal-nums"><div class="hl"><div class="k">Quota mensile</div><div class="v num">${esc(fmt(st.quota))}</div></div>
@@ -765,7 +779,7 @@
   }
 
   function emojiPicker(current) {
-    return `<div class="emoji-pick">${EMOJI.map((e) => `<button type="button" data-e="${e}" class="${e === current ? 'on' : ''}">${e}</button>`).join('')}</div>`;
+    return `<div class="emoji-pick">${EMOJI.map((e) => `<button type="button" data-e="${e}" class="${e === current ? 'on' : ''}" aria-label="Icona" aria-pressed="${e === current}">${window.CatIcons.svg(e, 22)}</button>`).join('')}</div>`;
   }
   function bindEmoji(root, onPick) {
     $('.emoji-pick', root).onclick = (e) => {
@@ -845,7 +859,7 @@
       await save('goals', { ...goal, deposits: [...(goal.deposits || []), dep] });
       closeSheet(); render();
       const ns = C.goalStatus(S.goals.find((g) => g.id === goal.id), TODAY);
-      toast(ns.done ? `🎉 Obiettivo «${goal.name}» raggiunto!` : `${mode === 'in' ? 'Versati' : 'Prelevati'} ${fmt(c)}`);
+      toast(ns.done ? `Obiettivo «${goal.name}» raggiunto!` : `${mode === 'in' ? 'Versati' : 'Prelevati'} ${fmt(c)}`);
     };
   }
 
@@ -869,7 +883,6 @@
     const el = $('#view-more');
     const n = S.tx.length;
     const row = (id, icon, title, sub) => `<button class="row" id="${id}"><span class="ico">${icon}</span><div class="main"><div class="title">${title}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div><span class="chev">${ico('chev', 20)}</span></button>`;
-    const theme = S.kv.theme || 'auto';
     el.innerHTML = `
       <div class="section-title"><h2>Gestione</h2></div>
       <div class="card flush list settings">
@@ -885,8 +898,6 @@
         ${hasDemo() ? row('mDemoOff', ico('flask'), 'Elimina dati di esempio', 'Le tue voci restano') : row('mDemoOn', ico('flask'), 'Carica dati di esempio', 'Segnati «Esempio», eliminabili con un tocco')}
       </div>
       <div class="section-title"><h2>App</h2></div>
-      <div class="card" style="padding:12px 14px"><div class="field"><span class="lbl">Tema</span>
-        <div class="seg-ctl" id="themeCtl"><button data-v="auto" class="${theme === 'auto' ? 'on' : ''}">Automatico</button><button data-v="light" class="${theme === 'light' ? 'on' : ''}">Chiaro</button><button data-v="dark" class="${theme === 'dark' ? 'on' : ''}">Scuro</button></div></div></div>
       <div class="card flush list settings">
         ${row('mPrivacy', ico('lock'), 'Dove sono i miei dati', 'Solo su questo telefono')}
         ${row('mWipe', ico('trash'), 'Cancella tutti i dati', n + ' movimenti salvati')}
@@ -903,7 +914,6 @@
     on('mDemoOff', removeDemo);
     on('mPrivacy', openPrivacy);
     on('mWipe', wipeAll);
-    $('#themeCtl', el).onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; await setKV('theme', b.dataset.v); applyTheme(); renderMore(); };
   }
 
   /* Categorie */
@@ -990,7 +1000,7 @@
   function openRecEdit(rec) {
     const r = rec || { id: uid(), name: '', cents: 0, kind: 'out', catId: null, every: 1, day: Number(TODAY.slice(8, 10)), start: M.monthOf(TODAY), auto: true, skipped: [] };
     let kind = r.kind, auto = r.auto !== false, paused = !!r.paused;
-    const catOpts = (k, sel) => catsOf(k).map((c) => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.emoji + ' ' + c.name)}</option>`).join('');
+    const catOpts = (k, sel) => catsOf(k).map((c) => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
     openSheet({
       title: rec ? 'Modifica ricorrente' : 'Nuova ricorrente',
       tall: true,
@@ -1115,7 +1125,7 @@
             <div class="card flush" id="impList">${items.map((x, i) => `<div class="imp-row ${x.on ? '' : 'off'}" data-i="${i}"><input type="checkbox" ${x.on ? 'checked' : ''} aria-label="Importa riga ${x.line}">
               <div style="min-width:0"><div class="d">${esc(M.shortDate(x.date))}</div><div class="t">${esc(x.desc || '(senza descrizione)')}</div></div>
               <div class="a num ${x.kind === 'in' ? 'in' : ''}">${x.kind === 'in' ? '+' : '−'}${esc(fmt(x.abs))}</div>
-              <div class="meta"><select class="select" data-cat="${i}">${catsOf(x.kind).map((c) => `<option value="${c.id}" ${c.id === x.catId ? 'selected' : ''}>${esc(c.emoji + ' ' + c.name)}</option>`).join('')}</select>
+              <div class="meta"><select class="select" data-cat="${i}">${catsOf(x.kind).map((c) => `<option value="${c.id}" ${c.id === x.catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
               ${x.dup === 'exact' ? '<span class="tag">Doppione</span>' : x.dup === 'similar' ? '<span class="tag warn">Da controllare</span>' : ''}</div></div>`).join('') || '<div class="empty">Nessun movimento valido trovato.</div>'}</div>
             ${skipped.length ? `<details class="small muted"><summary>Righe saltate (${skipped.length})</summary>${skipped.slice(0, 30).map((s) => `<div>Riga ${s.line}: ${esc(s.reason)} — ${esc(s.raw.slice(0, 70))}</div>`).join('')}</details>` : ''}`
             : '<div class="banner warn"><span class="ico">' + ico('info') + '</span><div class="grow">Scegli almeno la colonna della data e quella dell\'importo.</div></div>'}`,

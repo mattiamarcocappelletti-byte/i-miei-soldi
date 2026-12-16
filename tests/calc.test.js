@@ -184,3 +184,16 @@ test('versamento del mese: riduce la quota restante ma il totale tolto resta la 
   assert.equal(r.goalsLeft, 6000);
   assert.equal(r.available, 100000 - 10000);
 });
+
+test('spesa cumulata giorno per giorno, in centesimi interi', () => {
+  const txs = [tx('2026-02-01', 1010, 'spesa'), tx('2026-02-01', 5, 'bar'), tx('2026-02-03', 2990, 'spesa'),
+    tx('2026-02-03', 50000, 'stip', 'in'), tx('2026-01-31', 777, 'spesa'), tx('2026-02-28', 1, 'bar')];
+  const full = C.dailyCumulative(txs, '2026-02', 'out');
+  assert.equal(full.length, 28);
+  assert.deepEqual(full.slice(0, 4), [1015, 1015, 4005, 4005]);
+  assert.equal(full[27], 4006);
+  assert.ok(full.every(Number.isInteger));
+  assert.deepEqual(C.dailyCumulative(txs, '2026-02', 'out', 3), [1015, 1015, 4005]);
+  assert.deepEqual(C.dailyCumulative(txs, '2026-02', 'in', 3), [0, 0, 50000]);
+  assert.equal(C.dailyCumulative(txs, '2024-02', 'out').length, 29);
+});
