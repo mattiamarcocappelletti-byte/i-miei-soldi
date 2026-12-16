@@ -1,5 +1,5 @@
 /* Service worker: l'app funziona anche senza rete. Non tocca mai i tuoi dati. */
-const VERSION = 'v1.0.2';
+const VERSION = 'v1.1.0';
 const CACHE = 'soldi-' + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/theme.css', './css/styles.css', './css/components.css',

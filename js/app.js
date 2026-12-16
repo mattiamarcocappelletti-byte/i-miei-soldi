@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const M = window.Money, C = window.Calc, I = window.Importer;
-  const VERSION = '1.0.2';
+  const VERSION = '1.1.0';
 
   /* ---------- Utilità ---------- */
   const $ = (s, el = document) => el.querySelector(s);
@@ -42,9 +42,23 @@
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>',
+    upload: '<path d="M12 15V3M7 8l5-5 5 5M4 19h16"/>',
+    restore: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    pencil: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
+    check: '<path d="M5 12.5 9.5 17 19 7.5"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   };
-  const ico = (n, size = 24) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+  const ico = (n, size = 24) => `<svg class="svg-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
   const catById = (id) => S.cats.find((c) => c.id === id);
   const color = (c) => `var(--s${c ? c.color : 0})`;
@@ -213,7 +227,7 @@
     const title = t.note || t.desc || (c ? c.name : 'Movimento');
     const tags = [];
     if (t.demo) tags.push('<span class="tag demo">Esempio</span>');
-    if (t.src === 'recurring') tags.push('<span class="tag">↻ Ricorrente</span>');
+    if (t.src === 'recurring') tags.push(`<span class="tag">${ico('repeat', 12)} Ricorrente</span>`);
     if (t.src === 'import') tags.push('<span class="tag">Importato</span>');
     return `<button class="row" data-tx="${t.id}">${badge(c)}
       <div class="main"><div class="title">${esc(title)}</div><div class="sub">${esc(c ? c.name : 'Senza categoria')}${tags.join('')}</div></div>
@@ -516,8 +530,8 @@
       render();
       // Avviso budget all'80% e al 100%
       const cr = st.kind === 'out' ? C.crossed(spentBefore, spentBefore + c, cat.budget) : null;
-      if (cr === 100) toast(`⛔ ${cat.name}: budget superato (${fmt(spentBefore + c)} su ${fmt(cat.budget)})`, null, 5200);
-      else if (cr === 80) toast(`⚠️ ${cat.name}: hai usato l'80% del budget`, null, 5200);
+      if (cr === 100) toast(`${cat.name}: budget superato (${fmt(spentBefore + c)} su ${fmt(cat.budget)})`, null, 5200);
+      else if (cr === 80) toast(`Attenzione, ${cat.name}: hai usato l'80% del budget`, null, 5200);
       else toast(editing ? 'Movimento aggiornato' : `${st.kind === 'in' ? 'Entrata' : 'Spesa'} di ${fmt(c)} salvata`, editing ? null : { label: 'Annulla', fn: async () => { await remove('tx', item.id); render(); } });
     };
     if (editing) {
@@ -567,7 +581,7 @@
 
     let body;
     if (!txs.length) {
-      body = `<div class="card empty"><div class="big">${q ? '🔎' : '🪙'}</div>${q ? 'Nessun movimento trovato.' : 'Nessun movimento in questo mese.'}</div>`;
+      body = `<div class="card empty"><div class="big">${ico(q ? 'search' : 'coins', 32)}</div>${q ? 'Nessun movimento trovato.' : 'Nessun movimento in questo mese.'}</div>`;
     } else {
       const groups = [];
       for (const t of txs) {
@@ -601,7 +615,7 @@
     const map = C.byCategory(S.tx, ym, 'out');
     let items = [...map.entries()].map(([id, cents]) => ({ id, cents, cat: catById(id) })).sort((a, b) => b.cents - a.cents);
     const total = items.reduce((a, x) => a + x.cents, 0);
-    if (!total) return `<div class="card empty"><div class="big">📊</div>Nessuna spesa a ${esc(M.monthLabel(ym).toLowerCase())}: il grafico apparirà con le prime uscite.</div>` + compareHTML();
+    if (!total) return `<div class="card empty"><div class="big">${ico('chart', 32)}</div>Nessuna spesa a ${esc(M.monthLabel(ym).toLowerCase())}: il grafico apparirà con le prime uscite.</div>` + compareHTML();
     // Più di 8 categorie: le più piccole finiscono in «Altre» (grigio), mai colori inventati.
     if (items.length > 8) {
       const rest = items.slice(7);
@@ -671,19 +685,19 @@
     if (goals.length) {
       parts.push(`<div class="hero"><div class="hero-label">Da mettere da parte a ${esc(M.MONTHS[Number(TODAY.slice(5, 7)) - 1])}</div>
         <div class="hero-amount num">${bigAmount(leftMonth)}</div>
-        <div class="hero-sub">${leftMonth === 0 ? 'Quote del mese completate 🎉' : leftMonth === quotaMonth ? `Somma delle quote mensili di ${goals.length} ${goals.length === 1 ? 'obiettivo' : 'obiettivi'}` : `Già versati ${esc(fmt(quotaMonth - leftMonth))} su ${esc(fmt(quotaMonth))} di quote del mese`}</div></div>`);
+        <div class="hero-sub">${leftMonth === 0 ? 'Quote del mese completate' : leftMonth === quotaMonth ? `Somma delle quote mensili di ${goals.length} ${goals.length === 1 ? 'obiettivo' : 'obiettivi'}` : `Già versati ${esc(fmt(quotaMonth - leftMonth))} su ${esc(fmt(quotaMonth))} di quote del mese`}</div></div>`);
     }
     for (const { g, st } of stats) {
       const tag = st.done ? '<span class="tag ok">Raggiunto</span>' : st.expired ? '<span class="tag danger">Scaduto</span>' : '';
       parts.push(`<div class="card goal"><div class="goal-top">${ring(st.pct, st.done)}<div class="main"><div class="goal-name">${esc(g.emoji || '🎯')} ${esc(g.name)} ${g.demo ? '<span class="tag demo">Esempio</span>' : ''}${tag}</div>
         <div class="goal-dl">${esc(fmt(st.saved))} di ${esc(fmt(g.target))} · entro ${esc(M.shortDate(g.deadline))}</div></div>
-        <button class="icon-btn" data-gedit="${g.id}" aria-label="Modifica obiettivo" style="font-size:18px;color:var(--muted)">✎</button></div>
+        <button class="icon-btn" data-gedit="${g.id}" aria-label="Modifica obiettivo" style="color:var(--muted)">${ico('pencil', 22)}</button></div>
         ${st.done ? '' : `<div class="goal-nums"><div class="hl"><div class="k">Quota mensile</div><div class="v num">${esc(fmt(st.quota))}</div></div>
           <div><div class="k">${st.expired ? 'Mancano' : 'Ancora a ' + esc(M.MONTHS[Number(TODAY.slice(5, 7)) - 1])}</div><div class="v num">${esc(fmt(st.expired ? st.missing : st.leftThisMonth))}</div></div></div>
           <div class="small muted">${st.expired ? 'La scadenza è passata: aggiornala o versa quello che manca.' : `Mancano ${esc(fmt(st.missing))} in ${st.monthsLeft} ${st.monthsLeft === 1 ? 'mese' : 'mesi'} (questo compreso).`}</div>`}
         <div class="btn-row"><button class="btn dark" data-gdep="${g.id}">+ Versa</button><button class="btn" data-ghist="${g.id}">Movimenti</button></div></div>`);
     }
-    if (!goals.length) parts.push(`<div class="card empty"><div class="big">🎯</div><b style="color:var(--text)">Nessun obiettivo</b><br>Vacanza, fondo emergenze, auto nuova: dimmi quanto e per quando, ti calcolo la quota da mettere da parte ogni mese.</div>`);
+    if (!goals.length) parts.push(`<div class="card empty"><div class="big">${ico('target', 32)}</div><b style="color:var(--text)">Nessun obiettivo</b><br>Vacanza, fondo emergenze, auto nuova: dimmi quanto e per quando, ti calcolo la quota da mettere da parte ogni mese.</div>`);
     parts.push(`<button class="btn primary block" id="newGoal">+ Nuovo obiettivo</button>`);
     el.innerHTML = parts.join('');
     $('#newGoal', el).onclick = () => openGoalSheet();
@@ -726,7 +740,7 @@
       if (!(target > 0) || !dl) { $('#gPreview', sheet).innerHTML = '<span class="small muted">Inserisci importo e scadenza per vedere la quota mensile.</span>'; return; }
       const fake = { ...g, target, deadline: dl, deposits: goal ? g.deposits : start ? [{ date: TODAY, cents: start, initial: true }] : [] };
       const st = C.goalStatus(fake, TODAY);
-      $('#gPreview', sheet).innerHTML = st.done ? '<b>Hai già raggiunto questo importo 🎉</b>'
+      $('#gPreview', sheet).innerHTML = st.done ? '<b>Hai già raggiunto questo importo</b>'
         : `<div class="small muted">Quota mensile necessaria</div><div style="font-size:24px;font-weight:800" class="num">${esc(fmt(st.quota))}</div><div class="small muted">${esc(fmt(st.missing))} da mettere da parte in ${st.monthsLeft} ${st.monthsLeft === 1 ? 'mese' : 'mesi'}${st.expired ? ' · la scadenza è già passata' : ''}</div>`;
     };
     $$('#gTarget, #gDl, #gStart', sheet).forEach((i) => i.addEventListener('input', prev));
@@ -782,7 +796,7 @@
     openSheet({
       title: 'Versamenti · ' + goal.name,
       body: deps.length ? `<div class="card flush list">${deps.map((d) => `<div class="row"><div class="main"><div class="title">${d.cents > 0 ? 'Versamento' : 'Prelievo'}</div><div class="sub">${esc(M.shortDate(d.date))}${d.note ? ' · ' + esc(d.note) : ''}</div></div>
-        <div class="amt num ${d.cents > 0 ? 'in' : ''}">${esc(fmt(d.cents, { sign: true }))}</div><button class="icon-btn" data-ddel="${d.id}" aria-label="Elimina" style="color:var(--muted);font-size:20px">×</button></div>`).join('')}</div>`
+        <div class="amt num ${d.cents > 0 ? 'in' : ''}">${esc(fmt(d.cents, { sign: true }))}</div><button class="icon-btn" data-ddel="${d.id}" aria-label="Elimina" style="color:var(--muted)">${ico('close', 20)}</button></div>`).join('')}</div>`
         : '<div class="empty">Ancora nessun versamento.</div>',
     });
     $$('[data-ddel]', sheet).forEach((b) => b.onclick = async () => {
@@ -796,30 +810,30 @@
   function renderMore() {
     const el = $('#view-more');
     const n = S.tx.length;
-    const row = (id, ico, title, sub) => `<button class="row" id="${id}"><span class="ico">${ico}</span><div class="main"><div class="title">${title}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div><span class="chev">›</span></button>`;
+    const row = (id, icon, title, sub) => `<button class="row" id="${id}"><span class="ico">${icon}</span><div class="main"><div class="title">${title}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div><span class="chev">${ico('chev', 20)}</span></button>`;
     const theme = S.kv.theme || 'auto';
     el.innerHTML = `
       <div class="section-title"><h2>Gestione</h2></div>
       <div class="card flush list settings">
-        ${row('mCats', '🏷️', 'Categorie e budget', `${S.cats.length} categorie · avviso all'80% e al 100%`)}
-        ${row('mRecs', '↻', 'Spese ricorrenti', `${S.recs.length ? S.recs.length + ' attive · ' : ''}affitto, bollette, abbonamenti`)}
+        ${row('mCats', ico('tag'), 'Categorie e budget', `${S.cats.length} categorie · avviso all'80% e al 100%`)}
+        ${row('mRecs', ico('repeat'), 'Spese ricorrenti', `${S.recs.length ? S.recs.length + ' attive · ' : ''}affitto, bollette, abbonamenti`)}
       </div>
       <div class="section-title"><h2>Dati</h2></div>
       <div class="card flush list settings">
-        ${row('mImport', '📥', 'Importa estratto conto', 'CSV o Excel, con anteprima e controllo doppioni')}
-        ${row('mExport', '📤', 'Esporta movimenti (CSV)', 'Si apre con Excel, Numbers, Fogli Google')}
-        ${row('mBackup', '💾', 'Backup completo', S.kv.lastBackup ? 'Ultimo: ' + new Date(S.kv.lastBackup).toLocaleDateString('it-IT') : 'Mai fatto')}
-        ${row('mRestore', '♻️', 'Ripristina da backup', 'Sostituisce i dati di questo telefono')}
-        ${hasDemo() ? row('mDemoOff', '🧪', 'Elimina dati di esempio', 'Le tue voci restano') : row('mDemoOn', '🧪', 'Carica dati di esempio', 'Segnati «Esempio», eliminabili con un tocco')}
+        ${row('mImport', ico('download'), 'Importa estratto conto', 'CSV o Excel, con anteprima e controllo doppioni')}
+        ${row('mExport', ico('upload'), 'Esporta movimenti (CSV)', 'Si apre con Excel, Numbers, Fogli Google')}
+        ${row('mBackup', ico('save'), 'Backup completo', S.kv.lastBackup ? 'Ultimo: ' + new Date(S.kv.lastBackup).toLocaleDateString('it-IT') : 'Mai fatto')}
+        ${row('mRestore', ico('restore'), 'Ripristina da backup', 'Sostituisce i dati di questo telefono')}
+        ${hasDemo() ? row('mDemoOff', ico('flask'), 'Elimina dati di esempio', 'Le tue voci restano') : row('mDemoOn', ico('flask'), 'Carica dati di esempio', 'Segnati «Esempio», eliminabili con un tocco')}
       </div>
       <div class="section-title"><h2>App</h2></div>
       <div class="card" style="padding:12px 14px"><div class="field"><span class="lbl">Tema</span>
         <div class="seg-ctl" id="themeCtl"><button data-v="auto" class="${theme === 'auto' ? 'on' : ''}">Automatico</button><button data-v="light" class="${theme === 'light' ? 'on' : ''}">Chiaro</button><button data-v="dark" class="${theme === 'dark' ? 'on' : ''}">Scuro</button></div></div></div>
       <div class="card flush list settings">
-        ${row('mPrivacy', '🔒', 'Dove sono i miei dati', 'Solo su questo telefono')}
-        ${row('mWipe', '🗑️', 'Cancella tutti i dati', n + ' movimenti salvati')}
+        ${row('mPrivacy', ico('lock'), 'Dove sono i miei dati', 'Solo su questo telefono')}
+        ${row('mWipe', ico('trash'), 'Cancella tutti i dati', n + ' movimenti salvati')}
       </div>
-      <div class="foot-note">I miei soldi ${VERSION}${DB.volatile ? ' · ⚠️ memoria temporanea: i dati non verranno salvati' : ''}</div>`;
+      <div class="foot-note">I miei soldi ${VERSION}${DB.volatile ? ' · Attenzione: memoria temporanea: i dati non verranno salvati' : ''}</div>`;
     const on = (id, fn) => { const b = $('#' + id, el); if (b) b.onclick = fn; };
     on('mCats', openCatsSheet);
     on('mRecs', openRecsSheet);
@@ -837,7 +851,7 @@
   /* Categorie */
   function openCatsSheet() {
     const sec = (kind, title) => `<div class="field"><span class="lbl">${title}</span><div class="card flush list">${catsOf(kind).map((c) => `<button class="row" data-cat="${c.id}">${badge(c)}<div class="main"><div class="title">${esc(c.name)}</div>
-      <div class="sub">${kind === 'out' ? (c.budget ? 'Budget ' + esc(fmt(c.budget)) + ' al mese' : 'Nessun budget') : 'Entrata'}</div></div><span class="chev">›</span></button>`).join('')}</div></div>`;
+      <div class="sub">${kind === 'out' ? (c.budget ? 'Budget ' + esc(fmt(c.budget)) + ' al mese' : 'Nessun budget') : 'Entrata'}</div></div><span class="chev">${ico('chev', 20)}</span></button>`).join('')}</div></div>`;
     const total = S.cats.filter((c) => c.kind === 'out').reduce((a, c) => a + (c.budget || 0), 0);
     openSheet({
       title: 'Categorie e budget',
@@ -908,7 +922,7 @@
           return `<button class="row" data-rec="${r.id}">${badge(c)}<div class="main"><div class="title">${esc(r.name)}</div><div class="sub">${esc(f)}, giorno ${r.day} · ${r.paused ? 'in pausa' : r.auto ? 'automatica' : 'da confermare'}${r.demo ? '<span class="tag demo">Esempio</span>' : ''}</div></div>
             <div class="amt num ${r.kind === 'in' ? 'in' : ''}">${r.kind === 'in' ? '+' : ''}${esc(fmt(r.cents))}</div></button>`;
         }).join('')}</div>`
-        : `<div class="card empty"><div class="big">↻</div>Affitto, bollette, abbonamenti, stipendio: inseriscili una volta e li registro io alla scadenza.</div>`,
+        : `<div class="card empty"><div class="big">${ico('repeat', 32)}</div>Affitto, bollette, abbonamenti, stipendio: inseriscili una volta e li registro io alla scadenza.</div>`,
       foot: `<button class="btn primary block" id="newRec">+ Nuova ricorrente</button>`,
     });
     $$('[data-rec]', sheet).forEach((b) => b.onclick = () => openRecEdit(S.recs.find((r) => r.id === b.dataset.rec)));
@@ -966,9 +980,9 @@
   function openImportIntro() {
     openSheet({
       title: 'Importa estratto conto',
-      body: `<div class="drop"><div style="font-size:34px">📄</div><b>Scegli il file scaricato dalla tua banca</b><span class="small muted">CSV o Excel (.xlsx). Va bene anche il «.xls» che molte banche esportano come pagina web.</span>
+      body: `<div class="drop"><div class="big">${ico('file', 32)}</div><b>Scegli il file scaricato dalla tua banca</b><span class="small muted">CSV o Excel (.xlsx). Va bene anche il «.xls» che molte banche esportano come pagina web.</span>
         <button class="btn primary" id="pick">Scegli file</button></div>
-        <div class="privacy"><span class="ico">🔒</span><span>Il file viene letto <b>solo sul telefono</b>: non viene caricato da nessuna parte. Prima di salvare vedi l'anteprima e i doppioni.</span></div>
+        <div class="privacy"><span class="ico">${ico('lock')}</span><span>Il file viene letto <b>solo sul telefono</b>: non viene caricato da nessuna parte. Prima di salvare vedi l'anteprima e i doppioni.</span></div>
         <div class="small muted">Dove trovarlo: nell'app o nel sito della banca, cerca «Movimenti» → «Esporta» o «Scarica» e scegli CSV o Excel.</div>`,
     });
     $('#pick', sheet).onclick = () => $('#fileImport').click();
@@ -1029,8 +1043,8 @@
       openSheet({
         title: 'Anteprima importazione',
         tall: true,
-        body: `<div class="small muted">📄 ${esc(fileName)}${dates.length ? ` · dal ${esc(M.shortDate(dates[0]))} al ${esc(M.shortDate(dates[dates.length - 1]))}` : ''}</div>
-          <details class="card" style="padding:10px 14px" ${ok ? '' : 'open'}><summary style="font-weight:800;cursor:pointer">Colonne riconosciute ${ok ? '✓' : '— da scegliere'}</summary>
+        body: `<div class="small muted file-line">${ico('file', 16)} ${esc(fileName)}${dates.length ? ` · dal ${esc(M.shortDate(dates[0]))} al ${esc(M.shortDate(dates[dates.length - 1]))}` : ''}</div>
+          <details class="card" style="padding:10px 14px" ${ok ? '' : 'open'}><summary style="font-weight:800;cursor:pointer">Colonne riconosciute ${ok ? '· ok' : '— da scegliere'}</summary>
             <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
             <div class="field"><label for="mDate">Data</label>${sel('mDate', map.date)}</div>
             <div class="seg-ctl" id="mSplit"><button data-v="one" class="${split ? '' : 'on'}">Un importo con segno</button><button data-v="two" class="${split ? 'on' : ''}">Dare / Avere</button></div>
@@ -1038,7 +1052,7 @@
               : `<div class="field"><label for="mAmt">Importo</label>${sel('mAmt', map.amount)}</div>`}
             <div class="field"><label for="mDesc">Descrizione</label>${sel('mDesc', map.desc, true)}</div></div></details>
           ${ok ? `<div class="imp-sum"><span class="tag ok">${chosen.length} da importare</span>${dups ? `<span class="tag">${dups} ${dups === 1 ? 'doppione escluso' : 'doppioni esclusi'}</span>` : ''}${sim ? `<span class="tag warn">${sim} da controllare</span>` : ''}${skipped.length ? `<span class="tag">${skipped.length} ${skipped.length === 1 ? 'riga saltata' : 'righe saltate'}</span>` : ''}</div>
-            ${sim ? `<div class="banner warn small"><span class="ico">⚠️</span><div class="grow">«Da controllare»: stessa data e stesso importo di un movimento che hai già (inserito a mano o ricorrente). Li ho lasciati senza spunta: spuntali solo se sono spese diverse.</div></div>` : ''}
+            ${sim ? `<div class="banner warn small"><span class="ico">${ico('alert')}</span><div class="grow">«Da controllare»: stessa data e stesso importo di un movimento che hai già (inserito a mano o ricorrente). Li ho lasciati senza spunta: spuntali solo se sono spese diverse.</div></div>` : ''}
             ${dups ? `<div class="small muted">I doppioni hanno stessa data, importo e descrizione di movimenti già salvati: li ho esclusi, puoi comunque spuntarli.</div>` : ''}
             <div class="card flush" id="impList">${items.map((x, i) => `<div class="imp-row ${x.on ? '' : 'off'}" data-i="${i}"><input type="checkbox" ${x.on ? 'checked' : ''} aria-label="Importa riga ${x.line}">
               <div style="min-width:0"><div class="d">${esc(M.shortDate(x.date))}</div><div class="t">${esc(x.desc || '(senza descrizione)')}</div></div>
@@ -1046,7 +1060,7 @@
               <div class="meta"><select class="select" data-cat="${i}">${catsOf(x.kind).map((c) => `<option value="${c.id}" ${c.id === x.catId ? 'selected' : ''}>${esc(c.emoji + ' ' + c.name)}</option>`).join('')}</select>
               ${x.dup === 'exact' ? '<span class="tag">Doppione</span>' : x.dup === 'similar' ? '<span class="tag warn">Da controllare</span>' : ''}</div></div>`).join('') || '<div class="empty">Nessun movimento valido trovato.</div>'}</div>
             ${skipped.length ? `<details class="small muted"><summary>Righe saltate (${skipped.length})</summary>${skipped.slice(0, 30).map((s) => `<div>Riga ${s.line}: ${esc(s.reason)} — ${esc(s.raw.slice(0, 70))}</div>`).join('')}</details>` : ''}`
-            : '<div class="banner warn"><span class="ico">👆</span><div class="grow">Scegli almeno la colonna della data e quella dell\'importo.</div></div>'}`,
+            : '<div class="banner warn"><span class="ico">' + ico('info') + '</span><div class="grow">Scegli almeno la colonna della data e quella dell\'importo.</div></div>'}`,
         foot: `<button class="btn primary block" id="impGo" ${chosen.length ? '' : 'disabled'}>${chosen.length ? `Importa ${chosen.length} ${chosen.length === 1 ? 'movimento' : 'movimenti'}` : 'Niente da importare'}</button>`,
       });
       const bindSel = (id, key) => { const s = $('#' + id, sheet); if (s) s.onchange = () => { map[key] = Number(s.value); paint(); }; };
@@ -1150,9 +1164,9 @@
   function openPrivacy() {
     openSheet({
       title: 'Dove sono i miei dati',
-      body: `<div class="privacy"><span class="ico">📱</span><span>Tutto è salvato <b>solo su questo telefono</b>, nella memoria del browser (IndexedDB), legata a questo indirizzo web. Nessun server, nessun account, nessun invio.</span></div>
-        <div class="privacy"><span class="ico">🏦</span><span>L'app <b>non si collega alla banca</b> e non ti chiede mai password, IBAN o numeri di carta.</span></div>
-        <div class="privacy"><span class="ico">⚠️</span><span>Se cancelli i dati del browser, disinstalli l'app o cambi telefono, i dati spariscono. Per spostarli usa <b>Backup completo</b> e poi <b>Ripristina</b> sull'altro telefono.</span></div>
+      body: `<div class="privacy"><span class="ico">${ico('phone')}</span><span>Tutto è salvato <b>solo su questo telefono</b>, nella memoria del browser (IndexedDB), legata a questo indirizzo web. Nessun server, nessun account, nessun invio.</span></div>
+        <div class="privacy"><span class="ico">${ico('bank')}</span><span>L'app <b>non si collega alla banca</b> e non ti chiede mai password, IBAN o numeri di carta.</span></div>
+        <div class="privacy"><span class="ico">${ico('alert')}</span><span>Se cancelli i dati del browser, disinstalli l'app o cambi telefono, i dati spariscono. Per spostarli usa <b>Backup completo</b> e poi <b>Ripristina</b> sull'altro telefono.</span></div>
         <div class="small muted" id="storeInfo"></div>`,
     });
     if (navigator.storage && navigator.storage.persisted) {

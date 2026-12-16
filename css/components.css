@@ -13,7 +13,7 @@ h1, h2, h3, .brand, .num, .stat-v, .hero-amount, .goal-name, .amount-display, .d
 main { padding: var(--sp3) var(--sp2) calc(var(--nav-h) + var(--safe-b) + var(--sp6)); }
 .view { gap: var(--sp2); animation: viewIn var(--dur-2) var(--ease-out); }
 @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.ico { flex: none; display: block; }
+.svg-ico { flex: none; display: block; }
 
 /* ---------- Scheda ---------- */
 .card { border-radius: var(--r-card); padding: var(--sp2); box-shadow: var(--shadow); }
@@ -173,4 +173,92 @@ main { padding: var(--sp3) var(--sp2) calc(var(--nav-h) + var(--safe-b) + var(--
   .hero-how { padding: 0; width: 40px; justify-content: center; }
   .hero-how span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .stat { padding: 12px 10px; }
+}
+
+/* =====================================================================
+   MOVIMENTI, GRAFICI, OBIETTIVI, ALTRO, FOGLI
+   ===================================================================== */
+.tag { display: inline-flex; align-items: center; gap: 3px; border-radius: 6px; letter-spacing: .05em; }
+.chev { display: grid; place-items: center; color: var(--muted); }
+.file-line { display: flex; align-items: center; gap: 6px; }
+.seg-ctl { border-radius: var(--r-md); padding: var(--sp-half); background: var(--surface); }
+.seg-ctl button { min-height: 40px; border-radius: var(--r-sm); font-weight: 600; transition: background-color var(--dur-1) var(--ease), color var(--dur-1) var(--ease); }
+.seg-ctl button.on { background: var(--surface-2); box-shadow: none; }
+:root:not([data-theme="dark"]) .seg-ctl button.on { background: var(--text); color: var(--bg); }
+.seg-ctl.kind button.on[data-v="in"] { background: var(--in); color: #fff; }
+.input, .select { min-height: var(--tap); border-radius: var(--r-sm); background: var(--surface); }
+.input:focus, .select:focus { border-color: var(--text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 10%, transparent); }
+.chips { gap: var(--sp1); }
+.chip { min-height: 40px; padding: 0 14px; font-weight: 600; }
+.day-head { font-weight: 600; letter-spacing: .06em; padding: var(--sp2) var(--sp2) var(--sp-half); }
+
+/* Grafici */
+.donut-box { width: 220px; height: 220px; }
+.donut-center .k { font-weight: 500; }
+.legend .row.on { border-radius: var(--r-sm); }
+.cmp-total b { font-size: var(--fs-lg); }
+
+/* Obiettivi */
+.goal { gap: var(--sp2); }
+.ring { width: 64px; height: 64px; }
+.ring svg { width: 64px; height: 64px; }
+.ring .lbl { font-size: var(--fs-sm); font-weight: 700; }
+.goal-name { font-size: 1.0625rem; font-weight: 700; }
+.goal-nums { gap: var(--sp1); }
+.goal-nums > div { border-radius: var(--r-sm); padding: 12px; }
+.goal-nums .k { font-weight: 500; }
+.goal-nums .v { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 700; letter-spacing: -.02em; }
+.goal-nums .hl { background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), .35); }
+:root:not([data-theme="dark"]) .goal-nums .hl { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); box-shadow: none; }
+
+/* Altro */
+.settings .row { min-height: 64px; }
+.settings .row .ico { width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); }
+.foot-note { padding-top: var(--sp2); }
+
+/* Fogli dal basso */
+.sheet-head { padding: var(--sp2) var(--sp1) var(--sp1) var(--sp2); }
+.sheet-head h3 { font-size: var(--fs-lg); }
+.sheet-body { padding: var(--sp1) var(--sp2) var(--sp2); gap: var(--sp2); }
+.sheet-foot { padding: 12px var(--sp2) calc(12px + var(--safe-b)); }
+.sheet-foot .btn { min-height: 56px; font-size: var(--fs-md); }
+.field > label, .field > .lbl { font-weight: 600; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { background: var(--accent-ink); }
+.privacy { border-radius: var(--r-md); padding: 12px var(--sp2); align-items: flex-start; gap: 12px; }
+.privacy .ico { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; background: var(--surface-2); flex: none; }
+.drop { border-radius: var(--r-card); padding: var(--sp3) var(--sp2); }
+.drop .big { width: 64px; height: 64px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--surface-2); }
+
+/* Aggiunta rapida: importo enorme, tasti grandi */
+.amount-display { font-family: var(--font-display); font-size: clamp(3rem, 15vw, 4rem); font-weight: 700; letter-spacing: -.045em; min-height: 72px; }
+.amount-display .cur { font-size: .45em; }
+.amount-display .caret { background: var(--accent); }
+.quick .amount-display { font-size: clamp(2.75rem, 13vw, 3.5rem); min-height: 64px; }
+.key { min-height: 56px; border-radius: var(--r-md); font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; transition: background-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+.quick .key { min-height: 52px; font-size: 1.375rem; }
+.cat-btn { border-radius: var(--r-md); font-weight: 600; transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease); }
+.cat-btn.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+:root:not([data-theme="dark"]) .cat-btn.on { border-color: var(--text); background: var(--surface); }
+.date-chips .chip, .date-chips input[type="date"] { min-height: 44px; }
+@media (max-height: 700px) {
+  .quick .amount-display { font-size: 2.5rem; min-height: 52px; }
+  .quick .key { min-height: 46px; font-size: 1.25rem; }
+}
+
+/* Telefoni bassi (iPhone SE): categorie su una riga che scorre, così il tastierino resta tutto visibile */
+@media (max-height: 700px) {
+  .quick .cat-grid { flex-shrink: 0; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 68px; grid-template-rows: auto; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--sp2)); padding: 0 var(--sp2); }
+  .quick .cat-grid::-webkit-scrollbar { display: none; }
+  .quick .cat-btn span { -webkit-line-clamp: 1; }
+  .quick .key { min-height: 48px; }
+  .quick .input { min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .donut-box { width: 200px; height: 200px; }
+  .donut-center { padding: 32px; }
+  .donut-center .v { font-size: 1.125rem; }
+  .legend .row { gap: 8px; }
+  .legend .pct { width: 32px; font-size: var(--fs-xs); }
+  .legend .amt { font-size: .9375rem; }
 }
