@@ -1,6 +1,6 @@
 {
   "name": "i-miei-soldi",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "App mobile in italiano per spese, budget e risparmi. Dati solo sul dispositivo.",
   "scripts": {

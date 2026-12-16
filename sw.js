@@ -1,12 +1,12 @@
 /* Service worker: l'app funziona anche senza rete. Non tocca mai i tuoi dati. */
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const CACHE = 'soldi-' + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './css/styles.css',
   './js/money.js', './js/calc.js', './js/importer.js', './js/xlsx-lite.js', './js/db.js',
   './js/demo.js', './js/charts.js', './js/app.js',
   './fonts/manrope-latin-wght-normal.woff2',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
+  './icons/icon.svg', './icons/icon-apple.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (e) => {
