@@ -2,10 +2,10 @@
 const VERSION = 'v1.0.2';
 const CACHE = 'soldi-' + VERSION;
 const ASSETS = [
-  './', './index.html', './manifest.webmanifest', './css/styles.css',
+  './', './index.html', './manifest.webmanifest', './css/theme.css', './css/styles.css', './css/components.css',
   './js/money.js', './js/calc.js', './js/importer.js', './js/xlsx-lite.js', './js/db.js',
   './js/demo.js', './js/charts.js', './js/app.js',
-  './fonts/manrope-latin-wght-normal.woff2',
+  './fonts/space-grotesk-latin-wght-normal.woff2', './fonts/inter-latin-wght-normal.woff2',
   './icons/soldi.svg', './icons/icon-apple.svg', './icons/soldi-192.png', './icons/soldi-512.png', './icons/soldi-maskable-512.png', './icons/soldi-apple-180.png',
 ];
 

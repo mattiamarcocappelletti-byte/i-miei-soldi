@@ -30,6 +30,22 @@
     '🎯', '🚲', '🏍️', '🪴', '🔧', '🐱', '⚽', '🎵'];
   const FREQ = [[1, 'Ogni mese'], [2, 'Ogni 2 mesi'], [3, 'Ogni 3 mesi'], [6, 'Ogni 6 mesi'], [12, 'Ogni anno']];
 
+  // Icone lineari 24 px (stesso tratto ovunque) al posto delle emoji nei comandi e negli avvisi
+  const ICONS = {
+    flask: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+    alert: '<path d="M12 4 2.8 19.5a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5L12 4Z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+    stop: '<circle cx="12" cy="12" r="9"/><path d="M8.5 8.5l7 7"/>',
+    save: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3Z"/><path d="M8 3v5h7V3M8 21v-6h8v6"/>',
+    phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+    bank: '<path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18"/>',
+    coins: '<ellipse cx="9" cy="7" rx="6" ry="2.5"/><path d="M3 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M9 16.5c-3.3 0-6-1.1-6-2.5M21 13c0 1.4-2.7 2.5-6 2.5s-6-1.1-6-2.5v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-4Z"/><path d="M15 10.5c3.3 0 6 1.1 6 2.5"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  };
+  const ico = (n, size = 24) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
   const catById = (id) => S.cats.find((c) => c.id === id);
   const color = (c) => `var(--s${c ? c.color : 0})`;
   const badge = (c, extra = '') => `<span class="badge ${extra}" style="--c:${color(c)}">${esc(c ? c.emoji : '❔')}</span>`;
@@ -94,7 +110,7 @@
     const t = S.kv.theme || 'auto';
     const dark = t === 'dark' || (t === 'auto' && mq.matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    $('meta[name="theme-color"]').setAttribute('content', dark ? '#0c2b28' : '#0e3b36');
+    $('meta[name="theme-color"]').setAttribute('content', dark ? '#0A0B0F' : '#F4F5F7');
   }
   mq.addEventListener && mq.addEventListener('change', applyTheme);
 
@@ -103,7 +119,7 @@
   let sheetClose = null, sheetHistory = false, pendingBack = false, ignorePop = false;
   function openSheet({ title, body, foot = '', tall = false, onClose = null, head = null, cls = '' }) {
     sheet.className = 'sheet' + (tall ? ' tall' : '') + (cls ? ' ' + cls : '');
-    sheet.innerHTML = `<div class="sheet-head">${head || `<h3>${esc(title)}</h3>`}<button class="icon-btn" data-close aria-label="Chiudi">×</button></div>
+    sheet.innerHTML = `<div class="sheet-head">${head || `<h3>${esc(title)}</h3>`}<button class="icon-btn" data-close aria-label="Chiudi">${ico('close')}</button></div>
       <div class="sheet-body">${body}</div>${foot ? `<div class="sheet-foot">${foot}</div>` : ''}`;
     sheet.setAttribute('aria-label', title);
     if (wrap.hidden) {
@@ -216,7 +232,7 @@
     const parts = [];
 
     if (hasDemo()) {
-      parts.push(`<div class="banner demo"><span class="ico">🧪</span><div class="grow"><b>Stai vedendo dati di esempio</b><span class="small muted">Sono segnati «Esempio». Le tue voci restano.</span></div><button class="btn small dark" id="dropDemo">Elimina</button></div>`);
+      parts.push(`<div class="banner demo"><span class="ico">${ico('flask')}</span><div class="grow"><b>Stai vedendo dati di esempio</b><span class="small muted">Sono segnati «Esempio». Le tue voci restano.</span></div><button class="btn small dark" id="dropDemo">Elimina</button></div>`);
     }
 
     // Hero
@@ -229,7 +245,7 @@
     } else if (sum.mode === 'none') {
       hero = `<div class="hero"><div class="hero-label">Puoi ancora spendere</div><div class="hero-amount num">—</div>
         <div class="hero-empty">Aggiungi un'entrata (per esempio lo stipendio) oppure imposta i budget delle categorie: poi te lo calcolo io.
-        <div class="btn-row"><button class="btn primary small" id="heroIncome">+ Entrata</button><button class="btn small" style="background:rgba(255,255,255,.1);color:inherit;border:0" id="heroBudget">Imposta budget</button></div></div></div>`;
+        <div class="btn-row"><button class="btn primary" id="heroIncome">${ico('plus', 20)} Entrata</button><button class="btn on-dark" id="heroBudget">Imposta budget</button></div></div></div>`;
     } else {
       const base = sum.mode === 'income' ? sum.income + sum.upcomingIn : sum.budgetTotal;
       const used = base - sum.available;
@@ -239,7 +255,7 @@
       if (future) sub = 'Previsione con ricorrenti e quote degli obiettivi';
       else if (sum.available <= 0) sub = sum.available < 0 ? 'Sei oltre di ' + fmt(-sum.available) + ' questo mese' : 'Hai finito quanto previsto per il mese';
       else sub = `Circa <b>${esc(fmt(sum.perDay))}</b> al giorno per ${sum.daysLeft} ${sum.daysLeft === 1 ? 'giorno' : 'giorni'}`;
-      hero = `<div class="hero"><div class="hero-label"><span>${future ? 'Potrai spendere' : 'Puoi ancora spendere'}</span><button class="hero-how" id="howBtn">Come lo calcolo</button></div>
+      hero = `<div class="hero"><div class="hero-label"><span>${future ? 'Potrai spendere' : 'Puoi ancora spendere'}</span><button class="hero-how" id="howBtn">${ico('info', 18)}<span>Come lo calcolo</span></button></div>
         <div class="hero-amount num ${sum.available < 0 ? 'neg' : ''}">${bigAmount(sum.available)}</div>
         <div class="hero-sub">${sub}</div>
         <div class="hero-bar" aria-hidden="true"><i style="width:${usedPct}%"></i></div>
@@ -267,7 +283,7 @@
     const alerts = bud.filter((b) => b.level === 'over' || b.level === 'warn');
     for (const a of alerts.slice(0, 3)) {
       const over = a.level === 'over';
-      parts.push(`<div class="banner ${over ? 'danger' : 'warn'}"><span class="ico">${over ? '⛔' : '⚠️'}</span><div class="grow"><b>${esc(a.cat.name)}: ${over ? 'budget superato' : 'sei all\'' + a.pct + '% del budget'}</b>
+      parts.push(`<div class="banner ${over ? 'danger' : 'warn'}"><span class="ico">${ico(over ? 'stop' : 'alert')}</span><div class="grow"><b>${esc(a.cat.name)}: ${over ? 'budget superato' : 'sei all\'' + a.pct + '% del budget'}</b>
         <span class="small">${over ? 'Oltre di ' + esc(fmt(-a.left)) : 'Restano ' + esc(fmt(a.left))} su ${esc(fmt(a.budget))}</span></div></div>`);
     }
 
@@ -291,12 +307,12 @@
     const last = C.inMonth(S.tx, ym).sort(byDateDesc).slice(0, 5);
     parts.push(`<div class="section-title"><h2>Ultimi movimenti</h2>${last.length ? '<button class="link" id="seeAll">Vedi tutti</button>' : ''}</div>`);
     parts.push(last.length ? `<div class="card flush list">${last.map(txRow).join('')}</div>`
-      : `<div class="card empty"><div class="big">🪙</div>Nessun movimento a ${esc(M.monthLabel(ym).toLowerCase())}.<br>Tocca <b>+</b> per aggiungere una spesa.</div>`);
+      : `<div class="card empty"><div class="big">${ico('coins', 40)}</div>Nessun movimento a ${esc(M.monthLabel(ym).toLowerCase())}.<br>Tocca <b>+</b> per aggiungere una spesa.</div>`);
 
     // Promemoria backup
     const lb = S.kv.lastBackup;
     if (S.tx.some((t) => !t.demo) && (!lb || Date.now() - lb > 30 * 86400000)) {
-      parts.push(`<div class="banner" style="background:var(--surface);border:1px solid var(--border)"><span class="ico">💾</span><div class="grow"><b>${lb ? 'Ultimo backup più di 30 giorni fa' : 'Non hai ancora fatto un backup'}</b><span class="small muted">I dati sono solo su questo telefono.</span></div><button class="btn small dark" id="doBackup">Backup</button></div>`);
+      parts.push(`<div class="banner" style="background:var(--surface);border:1px solid var(--border)"><span class="ico">${ico('save')}</span><div class="grow"><b>${lb ? 'Ultimo backup più di 30 giorni fa' : 'Non hai ancora fatto un backup'}</b><span class="small muted">I dati sono solo su questo telefono.</span></div><button class="btn small dark" id="doBackup">Backup</button></div>`);
     }
 
     el.innerHTML = parts.join('');
@@ -326,8 +342,8 @@
 
   function budgetRow(b) {
     const w = Math.min(100, b.pct || 0);
-    const note = b.level === 'over' ? `<div class="budget-note over">⛔ Superato di ${esc(fmt(-b.left))}</div>`
-      : b.level === 'warn' ? `<div class="budget-note warn">⚠️ Attenzione: ${b.pct}% usato</div>` : '';
+    const note = b.level === 'over' ? `<div class="budget-note over">${ico('stop', 16)} Superato di ${esc(fmt(-b.left))}</div>`
+      : b.level === 'warn' ? `<div class="budget-note warn">${ico('alert', 16)} Attenzione: ${b.pct}% usato</div>` : '';
     return `<button class="budget" data-budget="${b.cat.id}"><div class="budget-top">${badge(b.cat)}<span class="name">${esc(b.cat.name)}</span>
       <span class="budget-v num"><b>${esc(fmt(b.spent))}</b> / ${esc(fmt(b.budget, { noCents: true }))}</span></div>
       <div class="bar ${b.level}" role="progressbar" aria-valuenow="${b.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(b.cat.name)}: ${b.pct}% del budget"><i style="width:${w}%"></i></div>${note}</button>`;
@@ -361,9 +377,9 @@
     return `<div class="card welcome"><div><span class="tag ok">Benvenuto</span><h1>I tuoi soldi, chiari ogni giorno.</h1></div>
       <p>Prima di iniziare, ecco dove finiscono i tuoi dati:</p>
       <ul>
-        <li><span class="ico">📱</span><span><b>Solo su questo telefono</b>, nella memoria del browser (IndexedDB). Niente server, niente account, niente cloud.</span></li>
-        <li><span class="ico">🏦</span><span><b>Nessun collegamento alla banca</b>: non ti chiederò mai password, IBAN o numeri di carta. L'estratto conto lo importi tu da un file.</span></li>
-        <li><span class="ico">💾</span><span><b>Fai un backup ogni tanto</b>: se cancelli i dati del browser o cambi telefono, il backup è l'unico modo per recuperarli.</span></li>
+        <li><span class="ico">${ico('phone')}</span><span><b>Solo su questo telefono</b>, nella memoria del browser (IndexedDB). Niente server, niente account, niente cloud.</span></li>
+        <li><span class="ico">${ico('bank')}</span><span><b>Nessun collegamento alla banca</b>: non ti chiederò mai password, IBAN o numeri di carta. L'estratto conto lo importi tu da un file.</span></li>
+        <li><span class="ico">${ico('save')}</span><span><b>Fai un backup ogni tanto</b>: se cancelli i dati del browser o cambi telefono, il backup è l'unico modo per recuperarli.</span></li>
       </ul>
       <button class="btn primary block" id="startEmpty">Inizia da zero</button>
       <button class="btn block" id="startDemo">Prova con dati di esempio</button>

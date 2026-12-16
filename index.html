@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>I miei soldi</title>
   <meta name="description" content="Spese, budget e risparmi in euro. I dati restano sul tuo telefono.">
-  <meta name="theme-color" content="#0e3b36">
+  <meta name="theme-color" content="#0A0B0F">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,17 +14,20 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/soldi.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/soldi-apple-180.png">
-  <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand"><img class="brand-mark" src="icons/soldi.svg" alt="" width="26" height="26">I miei soldi</div>
+      <div class="brand"><img class="brand-mark" src="icons/soldi.svg" alt="" width="26" height="26"><span class="brand-name">I miei soldi</span></div>
       <div class="month-nav" id="monthNav">
-        <button class="icon-btn" id="prevMonth" aria-label="Mese precedente">‹</button>
+        <button class="icon-btn" id="prevMonth" aria-label="Mese precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button class="month-label" id="monthLabel" aria-label="Torna al mese corrente"></button>
-        <button class="icon-btn" id="nextMonth" aria-label="Mese successivo">›</button>
+        <button class="icon-btn" id="nextMonth" aria-label="Mese successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </div>
   </header>
