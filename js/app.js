@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const M = window.Money, C = window.Calc, I = window.Importer;
-  const VERSION = '1.2.1';
+  const VERSION = '1.2.2';
 
   /* ---------- Utilità ---------- */
   const $ = (s, el = document) => el.querySelector(s);
