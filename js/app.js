@@ -538,9 +538,11 @@
       grid.innerHTML = catsOf(st.kind).map((c) => `<button class="cat-btn ${c.id === st.catId ? 'on' : ''}" data-c="${c.id}">${badge(c)}<span>${esc(c.name)}</span></button>`).join('');
       $$('.date-chips .chip', sheet).forEach((b) => b.classList.toggle('on', b.dataset.d === st.date));
       const c = cents();
-      saveBtn.disabled = !(c > 0 && st.catId && st.date);
+      saveBtn.disabled = !(c > 0 && st.date);
+      saveBtn.classList.toggle('need-cat', c > 0 && !st.catId);
+      grid.classList.remove('nudge');
       saveBtn.textContent = c > 0 ? `Salva ${fmt(c)}` : 'Scrivi l\'importo';
-      if (c > 0 && !st.catId) saveBtn.textContent = 'Scegli la categoria';
+      if (c > 0 && !st.catId) saveBtn.textContent = 'Ora tocca una categoria qui sopra';
     }
     $('#kindCtl', sheet).onclick = (e) => {
       const b = e.target.closest('button'); if (!b) return;
@@ -568,7 +570,14 @@
 
     saveBtn.onclick = async () => {
       const c = cents();
-      if (!(c > 0) || !st.catId) return;
+      if (!(c > 0)) return;
+      if (!st.catId) {
+        // Manca solo la categoria: la evidenzio invece di non fare nulla
+        grid.classList.remove('nudge'); void grid.offsetWidth; grid.classList.add('nudge');
+        grid.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+        return;
+      }
       const cat = catById(st.catId);
       const spentBefore = (C.byCategory(S.tx.filter((t) => !tx || t.id !== tx.id), M.monthOf(st.date), 'out').get(st.catId) || 0);
       const item = {

@@ -511,3 +511,14 @@ html, body, button, a, label, input, select, textarea, [role="button"] { touch-a
 .keypad, .keypad * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, select, textarea, .input, .select,
 .date-chips input[type="date"], .imp-row .select { font-size: max(16px, 1em); }
+
+/* Importo scritto ma categoria mancante: il pulsante resta attivo e indica cosa fare */
+.btn.primary.need-cat { background: transparent; color: var(--cyan); border: 1px solid rgba(var(--cyan-rgb), .55); box-shadow: none; }
+.cat-grid.nudge .cat-btn .badge { animation: catNudge 600ms ease-out 2; }
+@keyframes catNudge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--cyan-rgb), 0); }
+  45% { box-shadow: 0 0 0 3px rgba(var(--cyan-rgb), .9), 0 0 16px rgba(var(--cyan-rgb), .55); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cat-grid.nudge .cat-btn .badge { animation: none; box-shadow: 0 0 0 3px rgba(var(--cyan-rgb), .9); }
+}
