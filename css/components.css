@@ -522,3 +522,8 @@ input, select, textarea, .input, .select,
 @media (prefers-reduced-motion: reduce) {
   .cat-grid.nudge .cat-btn .badge { animation: none; box-shadow: 0 0 0 3px rgba(var(--cyan-rgb), .9); }
 }
+
+/* Toccare un pulsante non seleziona la scritta (niente "Copia / Cerca info") */
+button, .btn, .chip, .tab, .tabbar, .cat-btn, .key, .seg-ctl, [role="button"] {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
